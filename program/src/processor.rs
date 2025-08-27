@@ -74,7 +74,9 @@ pub fn process_initialize_throne(
     )?;
 
     // Write to PDA account data
-    throne.serialize(&mut &mut throne_pda.data.borrow_mut()[..])?;
+    throne
+        .serialize(&mut &mut throne_pda.data.borrow_mut()[..])
+        .map_err(|_| ProgramError::AccountDataTooSmall)?;
 
     Ok(())
 }
@@ -133,7 +135,9 @@ pub fn process_claim_throne(
     throne.monarch_present = true;
     throne.monarch = *claimant.key;
     throne.reign_started_ts = now;
-    throne.serialize(&mut &mut throne_pda.data.borrow_mut()[..])?;
+    throne
+        .serialize(&mut &mut throne_pda.data.borrow_mut()[..])
+        .map_err(|_| ProgramError::AccountDataTooSmall)?;
 
     if commission != 0 {
         invoke(

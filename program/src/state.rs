@@ -10,6 +10,8 @@ pub const THRONE_DEFAULT_COMMISSION_BPS: u16 = 20; // 2%
 pub const THRONE_DEFAULT_CURSE_DURATION: i64 = 14 * 24 * 60 * 60; // 14 days
 pub const THRONE_DEFAULT_PRICE_ADJUST_PERCENT: u64 = 30; // 30% = 1.3x
 
+pub const THRONE_BPS_DENOMINATOR: u64 = 1000;
+
 /// Fee (in lamports) to create a new throne instance
 pub const THRONE_CREATION_FEE_LAMPORTS: u64 = 100_000_000; // 0.10 SOL
 

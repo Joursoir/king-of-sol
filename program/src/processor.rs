@@ -12,7 +12,7 @@ use solana_program::{
     program::{invoke, invoke_signed},
     program_error::ProgramError,
     pubkey::Pubkey,
-    sysvar::{rent::Rent, Sysvar},
+    sysvar::{rent::Rent, clock::Clock, Sysvar},
     system_instruction,
 };
 
@@ -80,17 +80,112 @@ pub fn process_initialize_throne(
 }
 
 pub fn process_claim_throne(
-    _program_id: &Pubkey,
-    _accounts: &[AccountInfo],
-     name: String,
+    program_id: &Pubkey,
+    accounts: &[AccountInfo],
+    name: String,
 ) -> ProgramResult {
-    msg!("InitializeThrone(stub): name={}", name);
+    let accounts_iter = &mut accounts.iter();
+    let claimant = next_account_info(accounts_iter)?;
+    let throne_pda = next_account_info(accounts_iter)?;
+    let prev_monarch = next_account_info(accounts_iter)?;
+    let throne_treasury = next_account_info(accounts_iter)?;
+
+    if !claimant.is_signer {
+        return Err(ProgramError::MissingRequiredSignature);
+    }
+
+    let mut throne = ThroneState::try_from_slice(&throne_pda.data.borrow())?;
+
+    let expected_pda = Pubkey::create_program_address(
+        &[state::THRONE_STATE_SEED, throne.creator.as_ref(), &throne.seed_id.to_le_bytes(), &[throne.bump]],
+        program_id,
+    )?;
+    if expected_pda != *throne_pda.key {
+        return Err(ProgramError::InvalidSeeds);
+    }
+
+    if throne.monarch_present {
+        if throne.monarch != *prev_monarch.key {
+            return Err(ProgramError::InvalidAccountData);
+        }
+    }
+
+    if throne.treasury != *throne_treasury.key || throne.creator == *claimant.key  {
+        return Err(ProgramError::InvalidAccountData);
+    }
+
+    let now = Clock::get()?.unix_timestamp;
+    let claim_price = get_current_claim_price(&throne, now);
+
+    if claimant.lamports() < claim_price {
+        return Err(ProgramError::InsufficientFunds);
+    }
+
+    let mut commission: u64 = claim_price;
+    let mut compensation: u64 = 0;
+    if is_monarch_living(&throne, now) {
+        commission = (claim_price * throne.commission_bps as u64) / state::THRONE_BPS_DENOMINATOR;
+        compensation = claim_price - commission;
+    }
+
+    // Update state
+    throne.current_price_lamports = claim_price;
+    throne.monarch_present = true;
+    throne.monarch = *claimant.key;
+    throne.reign_started_ts = now;
+    throne.serialize(&mut &mut throne_pda.data.borrow_mut()[..])?;
+
+    if commission != 0 {
+        invoke(
+            &system_instruction::transfer(claimant.key, throne_treasury.key, commission),
+            &[claimant.clone(), throne_treasury.clone()],
+        )?;
+    }
+
+    if compensation != 0 {
+        invoke(
+            // FIXME: or use `&throne.monarch` key?
+            &system_instruction::transfer(claimant.key, prev_monarch.key, compensation),
+            &[claimant.clone(), prev_monarch.clone()],
+        )?;
+    }
+
+    msg!("New monarch: {} with name {}", claimant.key, name);
     Ok(())
 }
 
 pub fn find_throne_pda(program_id: &Pubkey, creator: &Pubkey, seed_id: u8) -> (Pubkey, u8) {
     let seeds = &[state::THRONE_STATE_SEED, creator.as_ref(), &seed_id.to_le_bytes()];
     Pubkey::find_program_address(seeds, program_id)
+}
+
+fn is_monarch_living(
+    throne: &ThroneState,
+    now: i64,
+) -> bool {
+    if !throne.monarch_present {
+        return false;
+    }
+
+    if now < throne.reign_started_ts {
+        // Should not be possible, but who knows...
+        return true;
+    }
+
+    let elapsed_reign_duration_ts = now - throne.reign_started_ts;
+    elapsed_reign_duration_ts <= throne.curse_duration_secs
+}
+
+fn get_current_claim_price(
+    throne: &ThroneState,
+    now: i64,
+) -> u64 {
+    if !is_monarch_living(throne, now) {
+        return throne.starting_price_lamports
+    }
+
+    // TODO: should be careful about overflow there
+    (throne.current_price_lamports * (100 + throne.price_adjust_percent)) / 100
 }
 
 pub fn process(

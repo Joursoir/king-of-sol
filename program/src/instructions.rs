@@ -10,6 +10,8 @@ pub enum ThroneIx {
         starting_price_lamports: u64,
         commission_bps: u16,
     },
+    /// Claim the throne, name only printed in logs.
+    /// Accounts (4): [signer] claimant, [writable] throne_pda, [writable] prev_monarch, [writable] treasury
     ClaimThrone {
         name: String,
     },

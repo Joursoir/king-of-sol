@@ -98,8 +98,7 @@ pub fn process(
     accounts: &[AccountInfo],
     data: &[u8],
 ) -> ProgramResult {
-    // FIXME: if decode fails, the runtime will see a generic Borsh error?
-    let ix = ThroneIx::try_from_slice(data)?;
+    let ix = ThroneIx::try_from_slice(data).map_err(|_| ProgramError::InvalidInstructionData)?;
     match ix {
         ThroneIx::InitializeThrone { seed_id, starting_price_lamports, commission_bps } => {
             msg!("Instruction: InitializeThrone");

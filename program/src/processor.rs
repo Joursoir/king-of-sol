@@ -30,9 +30,7 @@ pub fn process_initialize_throne(
     let treasury = next_account_info(accounts_iter)?;
     let system_program = next_account_info(accounts_iter)?;
 
-    // Derive PDA
-    let seeds = &[state::THRONE_STATE_SEED, creator.key.as_ref(), &seed_id.to_le_bytes()];
-    let (pda_key, bump) = Pubkey::find_program_address(seeds, program_id);
+    let (pda_key, bump) = find_throne_pda(program_id, creator.key, seed_id);
     if throne_pda.key != &pda_key {
         return Err(ProgramError::InvalidSeeds);
     }
@@ -88,6 +86,11 @@ pub fn process_claim_throne(
 ) -> ProgramResult {
     msg!("InitializeThrone(stub): name={}", name);
     Ok(())
+}
+
+pub fn find_throne_pda(program_id: &Pubkey, creator: &Pubkey, seed_id: u8) -> (Pubkey, u8) {
+    let seeds = &[state::THRONE_STATE_SEED, creator.as_ref(), &seed_id.to_le_bytes()];
+    Pubkey::find_program_address(seeds, program_id)
 }
 
 pub fn process(

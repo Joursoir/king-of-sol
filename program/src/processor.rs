@@ -68,6 +68,12 @@ pub fn process_initialize_throne(
         &[creator.clone(), global_treasury.clone()],
     )?;
 
+    // Transfer claim price -> throne treasury
+    invoke(
+        &system_instruction::transfer(creator.key, treasury.key, starting_price_lamports),
+        &[creator.clone(), treasury.clone()],
+    )?;
+
     // Allocate throne PDA
     let throne = ThroneState::new(
         bump,

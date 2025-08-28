@@ -76,6 +76,8 @@ impl ThroneState {
             bump: u8,
             starting_price_lamports: u64,
             commission_bps: u16,
+            curse_duration_secs: i64,
+            price_adjust_percent: u64,
             creator: Pubkey,
             seed_id: u8,
             treasury: Pubkey
@@ -85,6 +87,8 @@ impl ThroneState {
                 starting_price_lamports,
                 current_price_lamports: starting_price_lamports,
                 commission_bps,
+                curse_duration_secs,
+                price_adjust_percent,
                 creator,
                 seed_id,
                 treasury,

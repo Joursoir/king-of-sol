@@ -22,6 +22,8 @@ pub fn process_initialize_throne(
     seed_id: u8,
     starting_price_lamports: u64,
     commission_bps: u16,
+    curse_duration_secs: i64,
+    price_adjust_percent: u64,
 ) -> ProgramResult {
     let accounts_iter = &mut accounts.iter();
     let creator = next_account_info(accounts_iter)?;
@@ -54,6 +56,8 @@ pub fn process_initialize_throne(
         bump,
         starting_price_lamports,
         commission_bps,
+        curse_duration_secs,
+        price_adjust_percent,
         *creator.key,
         seed_id,
         *treasury.key
@@ -199,9 +203,9 @@ pub fn process(
 ) -> ProgramResult {
     let ix = ThroneIx::try_from_slice(data).map_err(|_| ProgramError::InvalidInstructionData)?;
     match ix {
-        ThroneIx::InitializeThrone { seed_id, starting_price_lamports, commission_bps } => {
+        ThroneIx::InitializeThrone { seed_id, starting_price_lamports, commission_bps, curse_duration_secs, price_adjust_percent} => {
             msg!("Instruction: InitializeThrone");
-            process_initialize_throne(program_id, accounts, seed_id, starting_price_lamports, commission_bps)
+            process_initialize_throne(program_id, accounts, seed_id, starting_price_lamports, commission_bps, curse_duration_secs, price_adjust_percent)
         }
         ThroneIx::ClaimThrone { name } => {
             msg!("Instruction: ClaimThrone");

@@ -9,6 +9,8 @@ pub enum ThroneIx {
         seed_id: u8,
         starting_price_lamports: u64,
         commission_bps: u16,
+        curse_duration_secs: i64,
+        price_adjust_percent: u64,
     },
     /// Claim the throne, name only printed in logs.
     /// Accounts (4): [signer] claimant, [writable] throne_pda, [writable] prev_monarch, [writable] treasury

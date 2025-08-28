@@ -29,5 +29,16 @@ fn success_multiple_claims_flow() {
     svm.airdrop(&bob.pubkey(), 10_000_000).unwrap();
     svm.airdrop(&charlie.pubkey(), 10_000_000).unwrap();
 
-    // TODO: make alice, bob and charlie claim throne
+    common::try_claim_throne(&mut svm, &program_id, &alice, &throne_pda, &Pubkey::default(), &throne_treasury.pubkey(), "Alice");
+    let state = common::get_throne_state(&svm, &throne_pda);
+    assert_eq!(state.monarch_present, true);
+    assert_eq!(state.monarch, alice.pubkey());
+
+    common::try_claim_throne(&mut svm, &program_id, &bob, &throne_pda, &alice.pubkey(), &throne_treasury.pubkey(), "Bob");
+    let state = common::get_throne_state(&svm, &throne_pda);
+    assert_eq!(state.monarch, bob.pubkey());
+
+    common::try_claim_throne(&mut svm, &program_id, &charlie, &throne_pda, &bob.pubkey(), &throne_treasury.pubkey(), "Charlie");
+    let state = common::get_throne_state(&svm, &throne_pda);
+    assert_eq!(state.monarch, charlie.pubkey());
 }

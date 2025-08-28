@@ -70,6 +70,33 @@ pub fn init_throne(
     throne_pda
 }
 
+pub fn try_claim_throne(
+    svm: &mut LiteSVM,
+    program_id: &Pubkey,
+    claimant: &Keypair,
+    throne_pda: &Pubkey,
+    prev_owner: &Pubkey,
+    throne_treasury: &Pubkey,
+    name: &str,
+) {
+    let ix = claim_throne(
+        program_id,
+        &claimant.pubkey(),
+        throne_pda,
+        prev_owner,
+        throne_treasury,
+        name.to_string()
+    ).unwrap();
+
+    let tx = Transaction::new(
+        &[claimant],
+        Message::new(&[ix], Some(&claimant.pubkey())),
+        svm.latest_blockhash(),
+    );
+
+    assert_tx!(svm, tx)
+}
+
 pub fn get_throne_state(svm: &LiteSVM, throne_pda: &Pubkey) -> ThroneState {
     let account = svm.get_account(throne_pda).expect("Throne PDA not found");
     ThroneState::try_from_slice(&account.data).expect("Invalid ThroneState")

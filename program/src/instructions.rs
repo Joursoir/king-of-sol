@@ -1,4 +1,11 @@
 use borsh::{BorshDeserialize, BorshSerialize};
+#[allow(deprecated)]
+use solana_program::{
+    instruction::{AccountMeta, Instruction},
+    system_program,
+    program_error::ProgramError,
+    pubkey::Pubkey,
+};
 
 /// Instructions supported by the King of Solana program.
 #[derive(BorshSerialize, BorshDeserialize, Debug, Clone)]
@@ -17,4 +24,36 @@ pub enum ThroneIx {
     ClaimThrone {
         name: String,
     },
+}
+
+pub fn initialize_throne(
+    throne_program_id: &Pubkey,
+    deployer: &Pubkey,
+    throne_pda: &Pubkey,
+    global_treasury: &Pubkey,
+    throne_treasury: &Pubkey,
+    seed_id: u8,
+    starting_price_lamports: u64,
+    commission_bps: u16,
+    curse_duration_secs: i64,
+    price_adjust_percent: u64,
+) -> Result<Instruction, ProgramError> {
+    Ok(Instruction::new_with_bytes(
+        *throne_program_id,
+        &borsh::to_vec(&ThroneIx::InitializeThrone {
+            seed_id, starting_price_lamports, commission_bps, curse_duration_secs, price_adjust_percent
+        }).unwrap(),
+        vec![
+            // Account 1: Creator account (signer, writable)
+            AccountMeta::new(*deployer, true),
+            // Account 2: Throne PDA (not signer, writable)
+            AccountMeta::new(*throne_pda, false),
+            // Account 3: Global Treasury (not signer, writable)
+            AccountMeta::new(*global_treasury, false),
+            // Account 4: Throne Treasury (not signer, writable)
+            AccountMeta::new(*throne_treasury, false),
+            // Account 5: System Program (not signer, not writable)
+            AccountMeta::new_readonly(system_program::id(), false),
+        ],
+    ))
 }

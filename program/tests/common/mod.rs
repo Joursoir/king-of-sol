@@ -13,6 +13,7 @@ use solana_sdk::{
 use litesvm::LiteSVM;
 use borsh::BorshDeserialize;
 
+#[macro_export]
 macro_rules! assert_tx {
     ($svm:expr, $tx:expr) => {{
         let result = $svm.send_transaction($tx);
@@ -39,12 +40,12 @@ pub fn deploy_program() -> (LiteSVM, Keypair, Pubkey) {
 }
 
 pub fn init_throne(
-    svm: &mut LiteSVM,
+    svm: &LiteSVM,
     program_id: &Pubkey,
     creator: &Keypair,
     throne_treasury: &Pubkey,
     seed_id: u8,
-) -> Pubkey {
+) -> (Transaction, Pubkey) {
     let (throne_pda, _) = find_throne_pda(program_id, &creator.pubkey(), seed_id);
 
     let ix = initialize_throne(
@@ -66,19 +67,18 @@ pub fn init_throne(
         svm.latest_blockhash()
     );
 
-    assert_tx!(svm, tx);
-    throne_pda
+    (tx, throne_pda)
 }
 
 pub fn try_claim_throne(
-    svm: &mut LiteSVM,
+    svm: &LiteSVM,
     program_id: &Pubkey,
     claimant: &Keypair,
     throne_pda: &Pubkey,
     prev_owner: &Pubkey,
     throne_treasury: &Pubkey,
     name: &str,
-) {
+) -> Transaction {
     let ix = claim_throne(
         program_id,
         &claimant.pubkey(),
@@ -94,7 +94,7 @@ pub fn try_claim_throne(
         svm.latest_blockhash(),
     );
 
-    assert_tx!(svm, tx)
+    tx
 }
 
 pub fn get_throne_state(svm: &LiteSVM, throne_pda: &Pubkey) -> ThroneState {

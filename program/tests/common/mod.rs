@@ -14,13 +14,28 @@ use litesvm::LiteSVM;
 use borsh::BorshDeserialize;
 
 #[macro_export]
-macro_rules! assert_tx {
+macro_rules! assert_tx_success {
     ($svm:expr, $tx:expr) => {{
         let result = $svm.send_transaction($tx);
         match result {
-            Ok(_meta) => { }
-            Err(failed) => {
-                panic!("Transaction failed: {:#?}", failed);
+            Ok(_) => { /* good */ }
+            Err(err) => {
+                panic!("Expected success, but failed: {:#?}", err);
+            }
+        }
+    }};
+}
+
+#[macro_export]
+macro_rules! assert_tx_failure {
+    ($svm:expr, $tx:expr, $expected:expr) => {{
+        let result = $svm.send_transaction($tx);
+        match result {
+            Ok(meta) => {
+                panic!("Expected failure, but succeeded: {:#?}", meta);
+            }
+            Err(failed_meta) => {
+                assert_eq!(failed_meta.err, $expected);
             }
         }
     }};

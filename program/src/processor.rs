@@ -118,6 +118,7 @@ pub fn process_claim_throne(
     let throne_pda = next_account_info(accounts_iter)?;
     let prev_monarch = next_account_info(accounts_iter)?;
     let throne_treasury = next_account_info(accounts_iter)?;
+    let _ = next_account_info(accounts_iter)?;
 
     if !claimant.is_signer {
         return Err(ProgramError::MissingRequiredSignature);

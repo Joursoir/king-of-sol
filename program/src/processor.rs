@@ -45,6 +45,23 @@ pub fn process_initialize_throne(
         return Err(ProgramError::InsufficientFunds);
     }
 
+    // Validate parameters
+    if starting_price_lamports > state::THRONE_MAXIMUM_CLAIM_PRICE {
+        return Err(ProgramError::InvalidArgument);
+    }
+
+    if commission_bps > state::THRONE_BPS_DENOMINATOR {
+        return Err(ProgramError::InvalidArgument);
+    }
+
+    if curse_duration_secs < state::THRONE_MINIMUM_CURSE_DURATION || curse_duration_secs > state::THRONE_MAXIMUM_CURSE_DURATION {
+        return Err(ProgramError::InvalidArgument);
+    }
+
+    if price_adjust_percent < state::THRONE_MINIMUM_PRICE_ADJUST_PERCENT || price_adjust_percent > state::THRONE_MAXIMUM_PRICE_ADJUST_PERCENT {
+        return Err(ProgramError::InvalidArgument);
+    }
+
     // Transfer creation fee from creator -> global treasury
     invoke(
         &system_instruction::transfer(creator.key, global_treasury.key, state::THRONE_CREATION_FEE_LAMPORTS),
@@ -130,7 +147,7 @@ pub fn process_claim_throne(
     let mut commission: u64 = claim_price;
     let mut compensation: u64 = 0;
     if is_monarch_living(&throne, now) {
-        commission = (claim_price * throne.commission_bps as u64) / state::THRONE_BPS_DENOMINATOR;
+        commission = (claim_price * throne.commission_bps as u64) / state::THRONE_BPS_DENOMINATOR as u64;
         compensation = claim_price - commission;
     }
 

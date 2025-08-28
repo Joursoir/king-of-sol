@@ -5,12 +5,20 @@ use solana_program::{
 
 /// Program version for migrations.
 pub const VERSION: u8 = 1;
-pub const THRONE_DEFAULT_STARTING_PRICE: u64 = 5_000_000;
-pub const THRONE_DEFAULT_COMMISSION_BPS: u16 = 20; // 2%
-pub const THRONE_DEFAULT_CURSE_DURATION: i64 = 14 * 24 * 60 * 60; // 14 days
-pub const THRONE_DEFAULT_PRICE_ADJUST_PERCENT: u64 = 30; // 30% = 1.3x
 
-pub const THRONE_BPS_DENOMINATOR: u64 = 1000;
+pub const THRONE_DEFAULT_STARTING_PRICE: u64 = 5_000_000;
+pub const THRONE_MAXIMUM_CLAIM_PRICE: u64 = 10_915_233_179_000_000_000;
+
+pub const THRONE_DEFAULT_COMMISSION_BPS: u16 = 20; // 2%
+pub const THRONE_BPS_DENOMINATOR: u16 = 1000;
+
+pub const THRONE_MINIMUM_CURSE_DURATION: i64 = 1 * 24 * 60 * 60; // 1 days
+pub const THRONE_DEFAULT_CURSE_DURATION: i64 = 14 * 24 * 60 * 60; // 14 days
+pub const THRONE_MAXIMUM_CURSE_DURATION: i64 = 90 * 24 * 60 * 60; // 90 days
+
+pub const THRONE_MINIMUM_PRICE_ADJUST_PERCENT: u64 = 1;
+pub const THRONE_DEFAULT_PRICE_ADJUST_PERCENT: u64 = 30; // 30% = 1.3x
+pub const THRONE_MAXIMUM_PRICE_ADJUST_PERCENT: u64 = 99;
 
 /// Fee (in lamports) to create a new throne instance
 pub const THRONE_CREATION_FEE_LAMPORTS: u64 = 100_000_000; // 0.10 SOL

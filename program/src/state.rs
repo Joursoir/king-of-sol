@@ -26,7 +26,7 @@ pub const THRONE_CREATION_FEE_LAMPORTS: u64 = 100_000_000; // 0.10 SOL
 /// PDA seed prefix to derive the Throne account.
 pub const THRONE_STATE_SEED: &[u8] = b"throne";
 
-#[derive(BorshSerialize, BorshDeserialize, Debug)]
+#[derive(BorshSerialize, BorshDeserialize, PartialEq, Debug)]
 pub struct ThroneState {
     /// Version tag
     pub version: u8,

@@ -57,3 +57,31 @@ pub fn initialize_throne(
         ],
     ))
 }
+
+pub fn claim_throne(
+    throne_program_id: &Pubkey,
+    claimant: &Pubkey,
+    throne_pda: &Pubkey,
+    prev_owner: &Pubkey,
+    throne_treasury: &Pubkey,
+    name: String,
+) -> Result<Instruction, ProgramError> {
+    Ok(Instruction::new_with_bytes(
+        *throne_program_id,
+        &borsh::to_vec(&ThroneIx::ClaimThrone {
+            name
+        }).unwrap(),
+        vec![
+            // Account 1: Creator account (signer, writable)
+            AccountMeta::new(*claimant, true),
+            // Account 2: Throne PDA (not signer, writable)
+            AccountMeta::new(*throne_pda, false),
+            // Account 3: Prev owner (not signer, writable)
+            AccountMeta::new(*prev_owner, false),
+            // Account 4: Throne Treasury (not signer, writable)
+            AccountMeta::new(*throne_treasury, false),
+            // Account 5: System Program (not signer, not writable)
+            AccountMeta::new_readonly(system_program::id(), false),
+        ],
+    ))
+}

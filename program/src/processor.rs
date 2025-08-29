@@ -1,4 +1,5 @@
 use crate::{
+    error::ThroneError,
     instructions::ThroneIx,
     state,
     state::ThroneState,
@@ -47,19 +48,19 @@ pub fn process_initialize_throne(
 
     // Validate parameters
     if starting_price_lamports > state::THRONE_MAXIMUM_CLAIM_PRICE {
-        return Err(ProgramError::InvalidArgument);
+        return Err(ThroneError::InvalidStartingPrice.into());
     }
 
     if commission_bps > state::THRONE_BPS_DENOMINATOR {
-        return Err(ProgramError::InvalidArgument);
+        return Err(ThroneError::InvalidCommission.into());
     }
 
     if curse_duration_secs < state::THRONE_MINIMUM_CURSE_DURATION || curse_duration_secs > state::THRONE_MAXIMUM_CURSE_DURATION {
-        return Err(ProgramError::InvalidArgument);
+        return Err(ThroneError::InvalidCurseDuration.into());
     }
 
     if price_adjust_percent < state::THRONE_MINIMUM_PRICE_ADJUST_PERCENT || price_adjust_percent > state::THRONE_MAXIMUM_PRICE_ADJUST_PERCENT {
-        return Err(ProgramError::InvalidArgument);
+        return Err(ThroneError::InvalidPriceAdjustPercent.into());
     }
 
     // Transfer creation fee from creator -> global treasury
@@ -134,14 +135,18 @@ pub fn process_claim_throne(
         return Err(ProgramError::InvalidSeeds);
     }
 
+    if throne.creator == *claimant.key {
+        return Err(ThroneError::CreatorCannotClaim.into());
+    }
+
+    if throne.treasury != *throne_treasury.key {
+        return Err(ProgramError::InvalidAccountData);
+    }
+
     if throne.monarch_present {
         if throne.monarch != *prev_monarch.key {
             return Err(ProgramError::InvalidAccountData);
         }
-    }
-
-    if throne.treasury != *throne_treasury.key || throne.creator == *claimant.key  {
-        return Err(ProgramError::InvalidAccountData);
     }
 
     let now = Clock::get()?.unix_timestamp;

@@ -15,6 +15,7 @@ use solana_program::{
     pubkey::Pubkey,
     sysvar::{rent::Rent, clock::Clock, Sysvar},
     system_instruction,
+    system_program,
 };
 
 pub fn process_initialize_throne(
@@ -36,6 +37,10 @@ pub fn process_initialize_throne(
     let (pda_key, bump) = find_throne_pda(program_id, creator.key, seed_id);
     if throne_pda.key != &pda_key {
         return Err(ProgramError::InvalidSeeds);
+    }
+
+    if *creator.owner != system_program::id() || *global_treasury.owner != system_program::id() || *treasury.owner != system_program::id(){
+        return Err(ProgramError::InvalidAccountOwner);
     }
 
     if !throne_pda.data_is_empty() {
@@ -133,6 +138,10 @@ pub fn process_claim_throne(
     )?;
     if expected_pda != *throne_pda.key {
         return Err(ProgramError::InvalidSeeds);
+    }
+
+    if *claimant.owner != system_program::id() {
+        return Err(ProgramError::InvalidAccountOwner);
     }
 
     if throne.creator == *claimant.key {

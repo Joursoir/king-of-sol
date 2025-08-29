@@ -14,3 +14,4 @@ thiserror = "2.0.16"
 [dev-dependencies]
 litesvm = { git = "https://github.com/LiteSVM/litesvm.git", branch = "master" }
 solana-sdk = "2.3.0"
+rand = "0.9.0"

@@ -17,6 +17,8 @@ pub enum ThroneError {
 
     #[error("The throne creator is not allowed to claim their own throne")]
     CreatorCannotClaim,
+    #[error("The claimant is already the current monarch")]
+    ClaimerAlreadyMonarch,
 }
 
 impl From<ThroneError> for ProgramError {

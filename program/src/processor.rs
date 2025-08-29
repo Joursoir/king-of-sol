@@ -147,6 +147,9 @@ pub fn process_claim_throne(
         if throne.monarch != *prev_monarch.key {
             return Err(ProgramError::InvalidAccountData);
         }
+        if throne.monarch == *claimant.key {
+            return Err(ThroneError::ClaimerAlreadyMonarch.into());
+        }
     }
 
     let now = Clock::get()?.unix_timestamp;

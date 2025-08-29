@@ -73,5 +73,5 @@ fn fail_claim_throne_twice() {
     assert_tx_success!(svm, tx);
 
     let tx = common::try_claim_throne(&mut svm, &program_id, &alice, &throne_pda, &alice.pubkey(), &throne_treasury.pubkey(), "Alice2");
-    assert_tx_failure!(svm, tx, TransactionError::InstructionError(0, InstructionError::InvalidAccountData));
+    assert_tx_failure!(svm, tx, TransactionError::InstructionError(0, ThroneError::ClaimerAlreadyMonarch.into()));
 }

@@ -125,7 +125,7 @@ pub fn process_claim_throne(
         return Err(ProgramError::MissingRequiredSignature);
     }
 
-    let mut throne = ThroneState::try_from_slice(&throne_pda.data.borrow())?;
+    let mut throne = ThroneState::try_from_slice(&throne_pda.data.borrow()).map_err(|_| ProgramError::InvalidAccountData)?;
 
     let expected_pda = Pubkey::create_program_address(
         &[state::THRONE_STATE_SEED, throne.creator.as_ref(), &throne.seed_id.to_le_bytes(), &[throne.bump]],

@@ -122,3 +122,24 @@ fn success_claim_expired_throne() {
     assert_tx_success!(svm, tx);
     assert_eq!(svm.get_account(&alice.pubkey()).unwrap().lamports, alice_balance); // alice must get no money
 }
+
+#[test]
+fn fail_malicious_treasury() {
+    let (mut svm, deployer, program_id) = common::deploy_program();
+    let throne_treasury = Keypair::new();
+    let malicious_treasury = Keypair::new();
+
+    let (tx, throne_pda) = common::init_throne(
+        &mut svm,
+        &program_id,
+        &deployer,
+        &throne_treasury.pubkey(),
+        0,
+    );
+    assert_tx_success!(svm, tx);
+
+    let alice = Keypair::new();
+    svm.airdrop(&alice.pubkey(), 10_000_000).unwrap();
+    let tx = common::try_claim_throne(&mut svm, &program_id, &alice, &throne_pda, &Pubkey::default(), &malicious_treasury.pubkey(), "Alice");
+    assert_tx_failure!(svm, tx, TransactionError::InstructionError(0, InstructionError::InvalidAccountData));
+}

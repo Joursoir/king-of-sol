@@ -38,7 +38,7 @@ pub fn process_initialize_throne(
         return Err(ProgramError::InvalidSeeds);
     }
 
-    if throne_pda.lamports() > 0 {
+    if !throne_pda.data_is_empty() {
         return Err(ProgramError::AccountAlreadyInitialized)
     }
 
